@@ -1,0 +1,33 @@
+from os import environ
+from Jenga import *
+
+with workspace("VR06", location="."):
+    configurations(["Debug", "Release"])
+    architecture("x86_64")
+    loadkit(environ.get("VR06_NKXR_KIT", "NKXR"))
+    loadkit(environ.get("VR06_NKCOLLISION_KIT", "NKCollision"))
+    loadkit(environ.get("VR06_NKRENDERER_KIT", "NKRenderer"))
+
+    with project("VerifierStereo"):
+        consoleapp()
+        language("C++")
+        cppdialect("C++17")
+        files(["src/piece/verifier_stereo.cpp"])
+        usenkxr()
+
+    with project("VerifierInteraction"):
+        consoleapp()
+        language("C++")
+        cppdialect("C++17")
+        files(["src/interaction/**.cpp"])
+        usenkxr()
+        usenkcollision()
+
+    with project("CabinetFictif"):
+        windowedapp()
+        language("C++")
+        cppdialect("C++17")
+        files(["src/cabinet/**.cpp", "src/piece/cabinet.cpp", "src/interaction/objets.cpp"])
+        usenkrenderer()
+        usenkxr()
+        usenkcollision()

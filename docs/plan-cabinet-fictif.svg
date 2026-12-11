@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="730" height="640" viewBox="0 0 730 640" role="img" aria-labelledby="titre description">
+  <title id="titre">Plan du cabinet fictif VR-06</title>
+  <desc id="description">Salle de 4,80 mètres sur 3,60, fenêtre centrée au nord, porte au sud près du coin ouest. Lavabo et tabouret à gauche, fauteuil au centre-est, lampe et chariot à droite.</desc>
+  <defs>
+    <marker id="fleche" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse">
+      <path d="M0 0 7 4 0 8" fill="none" stroke="#55716c" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect width="730" height="640" fill="#f8f7f2"/>
+  <g font-family="Arial, sans-serif" fill="#213c3a">
+    <text x="110" y="58" font-size="29" font-weight="700">Cabinet fictif VR-06</text>
+    <text x="110" y="85" font-size="15">Plan de conception · plafond à 2,65 m</text>
+    <text x="655" y="146" text-anchor="middle" font-size="13" font-weight="700">NORD</text>
+    <path d="M655 185 v-27" stroke="#55716c" stroke-width="2" marker-end="url(#fleche)"/>
+    <rect x="110" y="180" width="480" height="360" fill="#ece2d1"/>
+    <g fill="none" stroke="#354c45" stroke-width="9" stroke-linecap="square">
+      <path d="M110 540V180H275 M425 180H590V540H235 M145 540H110"/>
+    </g>
+    <path d="M275 180h150" stroke="#77a6af" stroke-width="7"/>
+    <path d="M145 540v-90 A90 90 0 0 1 235 540" fill="none" stroke="#55716c" stroke-width="1.4"/>
+    <text x="350" y="207" text-anchor="middle" font-size="13">Fenêtre 150 cm</text>
+    <text x="190" y="565" text-anchor="middle" font-size="13">Porte 90 cm</text>
+    <g stroke="#55716c" fill="none" stroke-width="1.3" marker-start="url(#fleche)" marker-end="url(#fleche)">
+      <path d="M110 147H590"/>
+      <path d="M78 180V540"/>
+    </g>
+    <text x="350" y="134" text-anchor="middle" font-size="15" font-weight="700">4,80 m</text>
+    <text x="56" y="360" text-anchor="middle" transform="rotate(-90 56 360)" font-size="15" font-weight="700">3,60 m</text>
+    <rect x="117" y="212" width="53" height="76" rx="6" fill="#fafafa" stroke="#596863" stroke-width="2"/>
+    <rect x="124" y="231" width="32" height="42" rx="7" fill="#d9e9ec"/>
+    <text x="180" y="254" font-size="14">Lavabo</text>
+    <circle cx="273" cy="372" r="21" fill="#bd8c44" stroke="#916222" stroke-width="1.5"/>
+    <text x="273" y="414" text-anchor="middle" font-size="14">Tabouret</text>
+    <rect x="316" y="306" width="177" height="70" rx="18" fill="#347a7d" stroke="#286465" stroke-width="2"/>
+    <path d="M427 307v68 M469 307v68" fill="none" stroke="#e2f2eb" stroke-opacity=".5"/>
+    <text x="397" y="346" text-anchor="middle" font-weight="700" fill="#fff" font-size="15">Fauteuil</text>
+    <circle cx="534" cy="264" r="21" fill="#f6f5ee" stroke="#596863" stroke-width="2"/>
+    <path d="M534 264H498" stroke="#596863" stroke-width="4" stroke-linecap="round"/>
+    <text x="531" y="233" text-anchor="middle" font-size="14">Lampe</text>
+    <rect x="496" y="400" width="50" height="54" rx="5" fill="#bcc7c4" stroke="#596863" stroke-width="2"/>
+    <path d="M504 413h34m-34 14h34m-34 14h34" stroke="#77918a" stroke-width="2"/>
+    <text x="521" y="475" text-anchor="middle" font-size="14">Chariot</text>
+    <circle cx="195" cy="498" r="5" fill="#275853"/>
+    <path d="M195 488l10-16" stroke="#275853" stroke-width="2" marker-end="url(#fleche)"/>
+    <path d="M490 570h100m-100-4v8m100-8v8" stroke="#55716c" stroke-width="2"/>
+    <text x="540" y="592" text-anchor="middle" font-size="13">1 m</text>
+    <text x="110" y="615" font-size="13" fill="#52716b">Origine des cotes · angle intérieur sud-ouest</text>
+  </g>
+</svg>
