@@ -8,10 +8,8 @@ int main() {
     // Boîtes synthétiques pour tester les interactions hors de la scène.
     const NkVec3f demiDimensions{0.3f, 0.3f, 0.3f};
     Objet objets[] = {
-        {{0.f, 0.f, -4.f}, demiDimensions},
-        {{1.f, 0.f, -2.f}, demiDimensions},
-        {{0.f, 0.f, -2.f}, demiDimensions},
-        {{-1.f, 0.f, -2.f}, demiDimensions},
+        {{0.f, 0.f, -4.f}, demiDimensions}, {{1.f, 0.f, -2.f}, demiDimensions},
+        {{0.f, 0.f, -2.f}, demiDimensions}, {{-1.f, 0.f, -2.f}, demiDimensions},
         {{0.f, 1.f, -2.f}, demiDimensions},
     };
 

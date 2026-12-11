@@ -17,7 +17,7 @@ int32 ObjetVise(const Objet* objets, int32 nombre, const NkXrPose& pose, float32
         const auto& objet = objets[index];
         NkRayHit3D impact;
         if (NkRayAABB3D(rayon, objet.centre - objet.demiDimensions,
-                       objet.centre + objet.demiDimensions, impact) &&
+                        objet.centre + objet.demiDimensions, impact) &&
             (proche == AucunObjet || impact.t < rayon.maxT)) {
             proche = index;
             rayon.maxT = impact.t;
@@ -39,7 +39,8 @@ void RegardStable::Reinitialiser() {
     ancreObjet_ = AucunObjet;
 }
 
-int32 RegardStable::Actualiser(int32 cible, const NkVec3f& direction, NkXrTime instant, bool teteEnMouvement) {
+int32 RegardStable::Actualiser(int32 cible, const NkVec3f& direction, NkXrTime instant,
+                               bool teteEnMouvement) {
     if (teteEnMouvement || cible == AucunObjet) {
         Reinitialiser();
         return AucunObjet;
@@ -67,8 +68,6 @@ void Saisie::Deplacer(Objet* objets, int32 nombre, const NkXrPose& main) const {
     }
 }
 
-void Saisie::Poser() {
-    objet_ = AucunObjet;
-}
+void Saisie::Poser() { objet_ = AucunObjet; }
 
-}  // namespace vr06
+} // namespace vr06

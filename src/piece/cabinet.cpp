@@ -28,8 +28,8 @@ void AjouterBoite(NkVector<Forme>& formes, NkVec3f centre, NkVec3f taille, Teint
     }
 }
 
-void SegmentMur(NkVector<Forme>& salle, bool horizontal, float axe,
-                float debut, float fin, float bas, float haut) {
+void SegmentMur(NkVector<Forme>& salle, bool horizontal, float axe, float debut, float fin,
+                float bas, float haut) {
     constexpr float epaisseur = 0.11f;
     constexpr float separation = 1.02f;
     const auto bande = [&](float y0, float y1, Teinte couleur) {
@@ -41,40 +41,55 @@ void SegmentMur(NkVector<Forme>& salle, bool horizontal, float axe,
             AjouterBoite(salle, {axe, y, -milieu}, {epaisseur, y1 - y0, fin - debut}, couleur);
         }
     };
-    if (bas < separation) bande(bas, NkMin(haut, separation), Teinte::Sauge);
-    if (haut > separation) bande(NkMax(bas, separation), haut, Teinte::Blanc);
+    if (bas < separation) {
+        bande(bas, NkMin(haut, separation), Teinte::Sauge);
+    }
+    if (haut > separation) {
+        bande(NkMax(bas, separation), haut, Teinte::Blanc);
+    }
 }
 
 bool LireMeuble(const NkString& chemin, Meuble& meuble, Objet& objet, float x, float nord) {
     NkFile fichier(chemin.CStr());
-    if (!fichier.IsOpen()) return false;
+    if (!fichier.IsOpen()) {
+        return false;
+    }
 
     NkVec3f minimum{1e6f, 1e6f, 1e6f};
     NkVec3f maximum{-1e6f, -1e6f, -1e6f};
     for (const auto& ligne : fichier.ReadLines()) {
-        if (ligne.Empty()) continue;
+        if (ligne.Empty()) {
+            continue;
+        }
         char type[16]{};
         char couleur[16]{};
         Forme forme{};
-        if (sscanf(ligne.CStr(), "%15s %f %f %f %f %f %f %f %15s",
-                   type, &forme.centre.x, &forme.centre.y, &forme.centre.z,
-                   &forme.taille.x, &forme.taille.y, &forme.taille.z, &forme.rotation,
-                   couleur) != 9 ||
+        if (sscanf(ligne.CStr(), "%15s %f %f %f %f %f %f %f %15s", type, &forme.centre.x,
+                   &forme.centre.y, &forme.centre.z, &forme.taille.x, &forme.taille.y,
+                   &forme.taille.z, &forme.rotation, couleur) != 9 ||
             !(forme.taille.x > 0.f && forme.taille.y > 0.f && forme.taille.z > 0.f)) {
             return false;
         }
-        if (strcmp(type, "boite") == 0) forme.primitive = Primitive::Boite;
-        else if (strcmp(type, "cylindre") == 0) forme.primitive = Primitive::Cylindre;
-        else if (strcmp(type, "sphere") == 0) forme.primitive = Primitive::Sphere;
-        else return false;
+        if (strcmp(type, "boite") == 0) {
+            forme.primitive = Primitive::Boite;
+        } else if (strcmp(type, "cylindre") == 0) {
+            forme.primitive = Primitive::Cylindre;
+        } else if (strcmp(type, "sphere") == 0) {
+            forme.primitive = Primitive::Sphere;
+        } else {
+            return false;
+        }
 
-        const char* couleurs[] = {"blanc", "creme", "sauge", "bleu", "acier", "ocre",
-                                  "vitre", "fonce"};
+        const char* couleurs[] = {"blanc", "creme", "sauge", "bleu",
+                                  "acier", "ocre",  "vitre", "fonce"};
         int index = 0;
-        while (index < static_cast<int>(Teinte::Repere) && strcmp(couleurs[index], couleur) != 0) {
+        while (index < static_cast<int>(Teinte::Repere) &&
+               strcmp(couleurs[index], couleur) != 0) {
             ++index;
         }
-        if (index == static_cast<int>(Teinte::Repere)) return false;
+        if (index == static_cast<int>(Teinte::Repere)) {
+            return false;
+        }
         forme.teinte = static_cast<Teinte>(index);
         meuble.formes.PushBack(forme);
 
@@ -84,14 +99,16 @@ bool LireMeuble(const NkString& chemin, Meuble& meuble, Objet& objet, float x, f
             maximum[axe] = NkMax(maximum[axe], forme.centre[axe] + volume[axe]);
         }
     }
-    if (meuble.formes.Empty()) return false;
+    if (meuble.formes.Empty()) {
+        return false;
+    }
 
     meuble.centreLocal = (minimum + maximum) * 0.5f;
     objet = {NkVec3f{x, 0.f, -nord} + meuble.centreLocal, (maximum - minimum) * 0.5f};
     return true;
 }
 
-}  // namespace
+} // namespace
 
 NkVec3f DemiEtendue(const Forme& forme) {
     const auto angle = nkentseu::math::NkAngle::FromDeg(forme.rotation);
@@ -104,17 +121,22 @@ NkVec3f DemiEtendue(const Forme& forme) {
 bool Cabinet::Charger(const nkentseu::NkString& dossier) {
     const auto chemin = dossier + "/plan.txt";
     nkentseu::NkFile fichier(chemin.CStr());
-    if (!fichier.IsOpen()) return false;
+    if (!fichier.IsOpen()) {
+        return false;
+    }
     const auto lignes = fichier.ReadLines();
-    if (lignes.Size() != 3 + NombreMeubles) return false;
+    if (lignes.Size() != 3 + NombreMeubles) {
+        return false;
+    }
 
     float porteX, porteL, porteH, fenetreX, fenetreL, fenetreBas, fenetreH;
     if (sscanf(lignes[0].CStr(), "%f %f %f", &largeur, &profondeur, &hauteur) != 3 ||
         sscanf(lignes[1].CStr(), "%f %f %f", &porteX, &porteL, &porteH) != 3 ||
-        sscanf(lignes[2].CStr(), "%f %f %f %f", &fenetreX, &fenetreL, &fenetreBas, &fenetreH) != 4 ||
-        !(largeur > 0.f && profondeur > 0.f && hauteur > 0.f && porteX >= 0.f &&
-          porteL > 0.f && porteH > 0.f && porteX + porteL <= largeur && porteH <= hauteur &&
-          fenetreX >= 0.f && fenetreL > 0.f && fenetreBas >= 0.f && fenetreH > 0.f &&
+        sscanf(lignes[2].CStr(), "%f %f %f %f", &fenetreX, &fenetreL, &fenetreBas, &fenetreH) !=
+            4 ||
+        !(largeur > 0.f && profondeur > 0.f && hauteur > 0.f && porteX >= 0.f && porteL > 0.f &&
+          porteH > 0.f && porteX + porteL <= largeur && porteH <= hauteur && fenetreX >= 0.f &&
+          fenetreL > 0.f && fenetreBas >= 0.f && fenetreH > 0.f &&
           fenetreX + fenetreL <= largeur && fenetreBas + fenetreH <= hauteur)) {
         return false;
     }
@@ -123,8 +145,8 @@ bool Cabinet::Charger(const nkentseu::NkString& dossier) {
         float x, nord;
         if (sscanf(lignes[3 + index].CStr(), "%15s %f %f", identifiant, &x, &nord) != 3 ||
             strcmp(identifiant, Fichiers[index]) != 0 ||
-            !LireMeuble(dossier + "/" + Fichiers[index] + ".objet",
-                        meubles[index], objets[index], x, nord)) {
+            !LireMeuble(dossier + "/" + Fichiers[index] + ".objet", meubles[index],
+                        objets[index], x, nord)) {
             return false;
         }
         const auto& objet = objets[index];
@@ -138,8 +160,8 @@ bool Cabinet::Charger(const nkentseu::NkString& dossier) {
         meubles[index].explication = Explications[index];
     }
 
-    AjouterBoite(salle, {largeur / 2, -0.06f, -profondeur / 2},
-                 {largeur, 0.12f, profondeur}, Teinte::Creme);
+    AjouterBoite(salle, {largeur / 2, -0.06f, -profondeur / 2}, {largeur, 0.12f, profondeur},
+                 Teinte::Creme);
     AjouterBoite(salle, {largeur / 2, hauteur + 0.06f, -profondeur / 2},
                  {largeur, 0.12f, profondeur}, Teinte::Blanc);
     SegmentMur(salle, false, -0.055f, 0.f, profondeur, 0.f, hauteur);
@@ -149,7 +171,8 @@ bool Cabinet::Charger(const nkentseu::NkString& dossier) {
     SegmentMur(salle, true, nord, 0.f, fenetreX, 0.f, hauteur);
     SegmentMur(salle, true, nord, fenetreX + fenetreL, largeur, 0.f, hauteur);
     SegmentMur(salle, true, nord, fenetreX, fenetreX + fenetreL, 0.f, fenetreBas);
-    SegmentMur(salle, true, nord, fenetreX, fenetreX + fenetreL, fenetreBas + fenetreH, hauteur);
+    SegmentMur(salle, true, nord, fenetreX, fenetreX + fenetreL, fenetreBas + fenetreH,
+               hauteur);
     AjouterBoite(salle, {fenetreX + fenetreL / 2, fenetreBas + fenetreH / 2, nord},
                  {fenetreL, fenetreH, 0.06f}, Teinte::Vitre);
     AjouterBoite(salle, {fenetreX + fenetreL / 2, fenetreBas + fenetreH / 2, nord + 0.04f},
@@ -161,10 +184,10 @@ bool Cabinet::Charger(const nkentseu::NkString& dossier) {
     SegmentMur(salle, true, sud, 0.f, porteX, 0.f, hauteur);
     SegmentMur(salle, true, sud, porteX + porteL, largeur, 0.f, hauteur);
     SegmentMur(salle, true, sud, porteX, porteX + porteL, porteH, hauteur);
-    AjouterBoite(salle, {porteX + porteL / 2, porteH / 2, sud},
-                 {porteL, porteH, 0.045f}, Teinte::Blanc);
-    AjouterBoite(salle, {porteX + porteL - 0.10f, 0.99f, 0.01f},
-                 {0.13f, 0.04f, 0.07f}, Teinte::Acier);
+    AjouterBoite(salle, {porteX + porteL / 2, porteH / 2, sud}, {porteL, porteH, 0.045f},
+                 Teinte::Blanc);
+    AjouterBoite(salle, {porteX + porteL - 0.10f, 0.99f, 0.01f}, {0.13f, 0.04f, 0.07f},
+                 Teinte::Acier);
 
     // Trois repères à 0, 0,5 et 1 m sur la règle au mur ouest.
     AjouterBoite(salle, {0.012f, 0.055f, -1.08f}, {0.025f, 0.060f, 1.00f}, Teinte::Repere);
@@ -174,4 +197,4 @@ bool Cabinet::Charger(const nkentseu::NkString& dossier) {
     return true;
 }
 
-}  // namespace vr06
+} // namespace vr06

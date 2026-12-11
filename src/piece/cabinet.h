@@ -40,4 +40,4 @@ struct Cabinet {
     bool Charger(const nkentseu::NkString& dossier);
 };
 
-}  // namespace vr06
+} // namespace vr06

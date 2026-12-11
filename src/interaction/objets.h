@@ -33,7 +33,8 @@ private:
 
 class RegardStable {
 public:
-    int32 Actualiser(int32 cible, const NkVec3f& direction, NkXrTime instant, bool teteEnMouvement);
+    int32 Actualiser(int32 cible, const NkVec3f& direction, NkXrTime instant,
+                     bool teteEnMouvement);
     void Reinitialiser();
 
 private:
@@ -54,4 +55,4 @@ private:
     NkVec3f decalageLocal_;
 };
 
-}  // namespace vr06
+} // namespace vr06

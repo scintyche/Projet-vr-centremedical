@@ -23,17 +23,20 @@ using namespace nkentseu::xr;
 using namespace vr06;
 
 bool Chevauche(const Objet& premier, const Objet& second) {
-    return NkAbs(premier.centre.x - second.centre.x) < premier.demiDimensions.x + second.demiDimensions.x
-        && NkAbs(premier.centre.z - second.centre.z) < premier.demiDimensions.z + second.demiDimensions.z;
+    return NkAbs(premier.centre.x - second.centre.x) <
+               premier.demiDimensions.x + second.demiDimensions.x &&
+           NkAbs(premier.centre.z - second.centre.z) <
+               premier.demiDimensions.z + second.demiDimensions.z;
 }
 
 bool PositionLibre(const Cabinet& cabinet, const Objet& volume, int ignore = AucunObjet) {
     for (int index = 0; index < NombreMeubles; ++index) {
-        if (index != ignore && Chevauche(volume, cabinet.objets[index])) return false;
+        if (index != ignore && Chevauche(volume, cabinet.objets[index])) {
+            return false;
+        }
     }
     return true;
 }
-
 
 constexpr NkVec3f Couleurs[] = {
     {0.88f, 0.85f, 0.77f}, {0.70f, 0.59f, 0.47f}, {0.35f, 0.51f, 0.43f},
@@ -53,10 +56,13 @@ struct RenduCabinet {
         maillages[1] = mesh.GetCylinder(24);
         maillages[2] = mesh.GetSphere(16, 24);
         for (int index = 0; index < 3; ++index) {
-            if (!maillages[index].IsValid()) return false;
+            if (!maillages[index].IsValid()) {
+                return false;
+            }
             const auto& limites = mesh.GetBounds(maillages[index]);
             etendues[index] = limites.max - limites.min;
-            if (!(etendues[index].x > 0.f && etendues[index].y > 0.f && etendues[index].z > 0.f)) {
+            if (!(etendues[index].x > 0.f && etendues[index].y > 0.f &&
+                  etendues[index].z > 0.f)) {
                 return false;
             }
             centres[index] = (limites.min + limites.max) * 0.5f;
@@ -64,7 +70,9 @@ struct RenduCabinet {
         auto& mat = *rendu.GetMaterials();
         for (int index = 0; index < static_cast<int>(Teinte::Nombre); ++index) {
             auto* instance = mat.CreateInstance(mat.DefaultPBR());
-            if (!instance) return false;
+            if (!instance) {
+                return false;
+            }
             instance->SetAlbedo(Couleurs[index])
                 ->SetRoughness(0.76f)
                 ->SetEmissive(Couleurs[index], 0.55f);
@@ -81,10 +89,11 @@ struct RenduCabinet {
         NkDrawCall3D forme3D;
         forme3D.mesh = maillages[index];
         forme3D.material = materiaux[static_cast<int>(forme.teinte)];
-        forme3D.transform = NkMat4f::Translation(centre)
-            * NkMat4f::RotationZ(NkAngle::FromDeg(forme.rotation))
-            * NkMat4f::Scaling({forme.taille.x / e.x, forme.taille.y / e.y, forme.taille.z / e.z})
-            * NkMat4f::Translation(-centres[index]);
+        forme3D.transform = NkMat4f::Translation(centre) *
+                            NkMat4f::RotationZ(NkAngle::FromDeg(forme.rotation)) *
+                            NkMat4f::Scaling({forme.taille.x / e.x, forme.taille.y / e.y,
+                                              forme.taille.z / e.z}) *
+                            NkMat4f::Translation(-centres[index]);
         forme3D.aabb.min = centre - demi;
         forme3D.aabb.max = centre + demi;
         return forme3D;
@@ -95,23 +104,31 @@ struct RenduCabinet {
     }
 };
 
-void Deplacement(const Cabinet& cabinet, const NkKeyboardInputState& clavier,
-                 NkXrPose& pose, float secondes) {
+void Deplacement(const Cabinet& cabinet, const NkKeyboardInputState& clavier, NkXrPose& pose,
+                 float secondes) {
     const auto touche = [&](NkKey key) { return clavier.IsKeyPressed(key); };
-    const int avant = (touche(NkKey::NK_W) || touche(NkKey::NK_UP)) - (touche(NkKey::NK_S) || touche(NkKey::NK_DOWN));
-    const int droite = (touche(NkKey::NK_D) || touche(NkKey::NK_RIGHT)) - (touche(NkKey::NK_A) || touche(NkKey::NK_LEFT));
+    const int avant = (touche(NkKey::NK_W) || touche(NkKey::NK_UP)) -
+                      (touche(NkKey::NK_S) || touche(NkKey::NK_DOWN));
+    const int droite = (touche(NkKey::NK_D) || touche(NkKey::NK_RIGHT)) -
+                       (touche(NkKey::NK_A) || touche(NkKey::NK_LEFT));
     const auto axe = NkXrForward(pose.orientation);
     NkVec3f marche{axe.x, 0.f, axe.z};
     marche = marche.Normalized();
     const NkVec3f lateral{-marche.z, 0.f, marche.x};
     NkVec3f delta = marche * float(avant) + lateral * float(droite);
-    if (delta.Len() > 0.01f) delta = delta.Normalized() * (0.95f * secondes);
+    if (delta.Len() > 0.01f) {
+        delta = delta.Normalized() * (0.95f * secondes);
+    }
     Objet personne{pose.position, {0.17f, 0.55f, 0.17f}};
     personne.centre.x = NkClamp(pose.position.x + delta.x, 0.18f, cabinet.largeur - 0.18f);
-    if (PositionLibre(cabinet, personne)) pose.position.x = personne.centre.x;
+    if (PositionLibre(cabinet, personne)) {
+        pose.position.x = personne.centre.x;
+    }
     personne.centre.x = pose.position.x;
     personne.centre.z = NkClamp(pose.position.z + delta.z, -cabinet.profondeur + 0.18f, -0.18f);
-    if (PositionLibre(cabinet, personne)) pose.position.z = personne.centre.z;
+    if (PositionLibre(cabinet, personne)) {
+        pose.position.z = personne.centre.z;
+    }
 }
 
 struct Options {
@@ -126,12 +143,16 @@ public:
     explicit Affichage(NkRenderer& moteur) : moteur_(moteur) {}
     ~Affichage() {
         for (auto*& oeil : yeux_) {
-            if (oeil) moteur_.DestroyOffscreen(oeil);
+            if (oeil) {
+                moteur_.DestroyOffscreen(oeil);
+            }
         }
     }
 
     bool Ouvrir() {
-        if (!formes_.Initialiser(moteur_)) return false;
+        if (!formes_.Initialiser(moteur_)) {
+            return false;
+        }
 
         NkOffscreenDesc opt;
         opt.width = moteur_.GetWidth() / 2;
@@ -139,25 +160,33 @@ public:
         opt.colorFmt = NkGPUFormat::NK_RGBA8_UNORM;
         for (auto*& oeil : yeux_) {
             oeil = moteur_.CreateOffscreen(opt);
-            if (!oeil || !oeil->IsValid()) return false;
+            if (!oeil || !oeil->IsValid()) {
+                return false;
+            }
         }
         auto* texte = moteur_.GetTextRenderer();
         font_ = texte->LoadFont("C:/Windows/Fonts/segoeui.ttf", 23.f);
-        if (!font_.IsValid()) font_ = texte->GetDefaultFont();
+        if (!font_.IsValid()) {
+            font_ = texte->GetDefaultFont();
+        }
         return font_.IsValid();
     }
 
-    bool Image(const Cabinet& cabinet, const NkXrPose& pose, const NkXrView* vues,
-               bool stereo, const char* indication, bool vise) {
+    bool Image(const Cabinet& cabinet, const NkXrPose& pose, const NkXrView* vues, bool stereo,
+               const char* indication, bool vise) {
         const uint32 largeur = moteur_.GetWidth();
         const uint32 hauteur = moteur_.GetHeight();
         if (yeux_[0]->GetWidth() != largeur / 2 || yeux_[0]->GetHeight() != hauteur) {
             moteur_.GetDevice()->WaitIdle();
             for (auto* oeil : yeux_) {
-                if (!oeil->Resize(largeur / 2, hauteur)) return false;
+                if (!oeil->Resize(largeur / 2, hauteur)) {
+                    return false;
+                }
             }
         }
-        if (!moteur_.BeginFrame()) return false;
+        if (!moteur_.BeginFrame()) {
+            return false;
+        }
         auto* cmd = moteur_.GetCmd();
         const auto centre = (vues[0].position + vues[1].position) * 0.5f;
         const auto inverseSuivi = vues[0].orientation.Conjugate();
@@ -168,8 +197,10 @@ public:
                 const auto decalage = inverseSuivi * (vues[numero].position - centre);
                 const auto position = pose.position + pose.orientation * decalage;
                 const auto& fov = vues[numero].fov;
-                auto scene = Scene(cabinet, position, pose.orientation, cible.GetWidth(), cible.GetHeight());
-                scene.camera.SetFovAsym(fov.angleLeft, fov.angleRight, fov.angleUp, fov.angleDown);
+                auto scene = Scene(cabinet, position, pose.orientation, cible.GetWidth(),
+                                   cible.GetHeight());
+                scene.camera.SetFovAsym(fov.angleLeft, fov.angleRight, fov.angleUp,
+                                        fov.angleDown);
                 Dessiner(cabinet, scene, &cible);
             }
         } else {
@@ -187,17 +218,22 @@ public:
             const bool inverse = NkOffscreenStoredIsBottomUp(moteur_.GetConfig().api);
             const NkRectF uv = inverse ? NkRectF{0, 1, 1, -1} : NkRectF{0, 0, 1, 1};
             const NkVec4f filtre{1.f, 1.f, 1.f, 1.f};
-            dessin->DrawSprite({0, 0, largeur * 0.5f, float(hauteur)}, yeux_[0]->GetColorResult(), filtre, uv);
-            dessin->DrawSprite({largeur * 0.5f, 0, largeur * 0.5f, float(hauteur)}, yeux_[1]->GetColorResult(), filtre, uv);
-            dessin->FillRect({largeur * 0.5f - 1.f, 0, 2, float(hauteur)}, {0.04f, 0.10f, 0.10f, 1.f});
+            dessin->DrawSprite({0, 0, largeur * 0.5f, float(hauteur)},
+                               yeux_[0]->GetColorResult(), filtre, uv);
+            dessin->DrawSprite({largeur * 0.5f, 0, largeur * 0.5f, float(hauteur)},
+                               yeux_[1]->GetColorResult(), filtre, uv);
+            dessin->FillRect({largeur * 0.5f - 1.f, 0, 2, float(hauteur)},
+                             {0.04f, 0.10f, 0.10f, 1.f});
         }
 
         const float w = float(largeur);
         const float h = float(hauteur);
-        const NkVec4f couleur = vise ? NkVec4f{1.f, 0.71f, 0.30f, 1.f}
-                                     : NkVec4f{1.f, 1.f, 1.f, 0.85f};
+        const NkVec4f couleur =
+            vise ? NkVec4f{1.f, 0.71f, 0.30f, 1.f} : NkVec4f{1.f, 1.f, 1.f, 0.85f};
         dessin->DrawCircle({stereo ? w * 0.25f : w * 0.5f, h * 0.5f}, 6.f, couleur, 2.f, 16);
-        if (stereo) dessin->DrawCircle({w * 0.75f, h * 0.5f}, 6.f, couleur, 2.f, 16);
+        if (stereo) {
+            dessin->DrawCircle({w * 0.75f, h * 0.5f}, 6.f, couleur, 2.f, 16);
+        }
         dessin->FillRect({0.f, h - 48.f, w, 48.f}, {0.04f, 0.12f, 0.13f, 0.93f});
         texte->DrawTextCentered({0.f, h - 48.f, w, 48.f}, indication, font_, 17.f, 0xFFFFFFFF);
         dessin->End();
@@ -218,14 +254,16 @@ private:
         scene.camera.SetNearFar(0.04f, 25.f);
         NkLightDesc plafonnier;
         plafonnier.type = NkLightType::NK_POINT;
-        plafonnier.position = {cabinet.largeur * 0.5f, cabinet.hauteur - 0.16f, -cabinet.profondeur * 0.48f};
+        plafonnier.position = {cabinet.largeur * 0.5f, cabinet.hauteur - 0.16f,
+                               -cabinet.profondeur * 0.48f};
         plafonnier.range = 7.f;
         plafonnier.intensity = 7.f;
         scene.lights.PushBack(plafonnier);
         return scene;
     }
 
-    void Dessiner(const Cabinet& cabinet, const NkSceneContext& scene, NkOffscreenTarget* cible) {
+    void Dessiner(const Cabinet& cabinet, const NkSceneContext& scene,
+                  NkOffscreenTarget* cible) {
         auto& troisD = *moteur_.GetRender3D();
         auto* cmd = moteur_.GetCmd();
         if (cible) {
@@ -233,10 +271,13 @@ private:
             troisD.OnResize(cible->GetWidth(), cible->GetHeight());
         }
         troisD.BeginScene(scene);
-        for (const auto& forme : cabinet.salle) formes_.Dessiner(troisD, forme);
+        for (const auto& forme : cabinet.salle) {
+            formes_.Dessiner(troisD, forme);
+        }
 
         for (int index = 0; index < NombreMeubles; ++index) {
-            const auto origine = cabinet.objets[index].centre - cabinet.meubles[index].centreLocal;
+            const auto origine =
+                cabinet.objets[index].centre - cabinet.meubles[index].centreLocal;
             const auto& parties = cabinet.meubles[index].formes;
             for (usize partie = 0; partie < parties.Size(); ++partie) {
                 formes_.Dessiner(troisD, parties[partie], origine);
@@ -264,10 +305,12 @@ struct Controle {
 
 NkQuatf OrientationDroite(float yaw, float pitch) {
     return NkQuatf(NkMat4f::RotationY(NkAngle::FromRad(yaw)) *
-                   NkMat4f::RotationX(NkAngle::FromRad(pitch))).Normalized();
+                   NkMat4f::RotationX(NkAngle::FromRad(pitch)))
+        .Normalized();
 }
 
-bool Orientation(Controle& visiteur, const NkKeyboardInputState& clavier, NkVec2f souris, float secondes) {
+bool Orientation(Controle& visiteur, const NkKeyboardInputState& clavier, NkVec2f souris,
+                 float secondes) {
     const float gauche = clavier.IsKeyPressed(NkKey::NK_J) - clavier.IsKeyPressed(NkKey::NK_L);
     const float haut = clavier.IsKeyPressed(NkKey::NK_I) - clavier.IsKeyPressed(NkKey::NK_K);
     const float dx = gauche * secondes - NkClamp(souris.x, -130.f, 130.f) * 0.0032f;
@@ -280,14 +323,18 @@ bool Orientation(Controle& visiteur, const NkKeyboardInputState& clavier, NkVec2
 
 bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Options& options) {
     Affichage affichage(rendu);
-    if (!affichage.Ouvrir()) return false;
+    if (!affichage.Ouvrir()) {
+        return false;
+    }
 
     NkXrSessionDesc desc;
     desc.window = &fenetre;
     desc.simulator.eyeHeightMeters = 1.18f;
     desc.simulator.poseFixed = true;
     auto* session = NkXrSession::Create(desc);
-    if (!session) return false;
+    if (!session) {
+        return false;
+    }
     if (!session->Begin()) {
         NkXrSession::Destroy(session);
         return false;
@@ -316,7 +363,9 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
         bool action = false;
         while (auto* evenement = NkEvents().PollEvent()) {
             ouvert &= evenement->GetType() != NkEventType::NK_WINDOW_CLOSE;
-            if (automatique) continue;
+            if (automatique) {
+                continue;
+            }
             if (const auto* mouvement = evenement->As<NkMouseMoveEvent>()) {
                 if (mouvement->GetButtons().IsDown(NkMouseButton::NK_MB_RIGHT)) {
                     souris.x += float(mouvement->GetDeltaX());
@@ -325,18 +374,26 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
             }
             if (const auto* touche = evenement->As<NkKeyPressEvent>()) {
                 ouvert &= touche->GetKey() != NkKey::NK_ESCAPE;
-                if (touche->GetKey() == NkKey::NK_F2) stereo = !stereo;
+                if (touche->GetKey() == NkKey::NK_F2) {
+                    stereo = !stereo;
+                }
                 action |= touche->GetKey() == NkKey::NK_SPACE;
             }
         }
-        if (!ouvert) break;
+        if (!ouvert) {
+            break;
+        }
         const auto taille = fenetre.GetSize();
         if (fenetre.IsMinimized() || taille.x < 1 || taille.y < 1) {
             NkChrono::SleepMilliseconds(35);
             continue;
         }
-        if (rendu.GetWidth() != taille.x || rendu.GetHeight() != taille.y) rendu.OnResize(taille.x, taille.y);
-        if (options.essai) stereo = images >= ImagesEssai / 2;
+        if (rendu.GetWidth() != taille.x || rendu.GetHeight() != taille.y) {
+            rendu.OnResize(taille.x, taille.y);
+        }
+        if (options.essai) {
+            stereo = images >= ImagesEssai / 2;
+        }
 
         const auto& clavier = NkEvents().GetInputState().GetKeyboard();
         const float secondes = NkMin(float(cadence.Reset().ToSeconds()), 0.05f);
@@ -350,12 +407,17 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
             const auto avant = objet;
             saisie.Deplacer(cabinet.objets, NombreMeubles, pose);
             objet.centre.y = avant.centre.y;
-            objet.centre.x = NkClamp(objet.centre.x, objet.demiDimensions.x, cabinet.largeur - objet.demiDimensions.x);
-            objet.centre.z = NkClamp(objet.centre.z, -cabinet.profondeur + objet.demiDimensions.z, -objet.demiDimensions.z);
+            objet.centre.x = NkClamp(objet.centre.x, objet.demiDimensions.x,
+                                     cabinet.largeur - objet.demiDimensions.x);
+            objet.centre.z =
+                NkClamp(objet.centre.z, -cabinet.profondeur + objet.demiDimensions.z,
+                        -objet.demiDimensions.z);
             const auto proche = pose.position - objet.centre;
             if (!PositionLibre(cabinet, objet, objetTenu) ||
                 (NkAbs(proche.x) < objet.demiDimensions.x + 0.18f &&
-                 NkAbs(proche.z) < objet.demiDimensions.z + 0.18f)) objet = avant;
+                 NkAbs(proche.z) < objet.demiDimensions.z + 0.18f)) {
+                objet = avant;
+            }
         }
         const int cible = ObjetVise(cabinet.objets, NombreMeubles, pose, 2.6f);
         if (action) {
@@ -367,20 +429,33 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
             }
         }
         const bool vise = cible != AucunObjet;
-        const char* indication = objetTenu != AucunObjet ? "Objet saisi · Espace pour poser"
-            : "Flèches pour se déplacer · Vise un objet, puis Espace · F2 stéréo";
+        const char* indication =
+            objetTenu != AucunObjet
+                ? "Objet saisi · Espace pour poser"
+                : "Flèches pour se déplacer · Vise un objet, puis Espace · F2 stéréo";
         NkXrFrameState trame;
-        if (!session->WaitFrame(trame) || !session->BeginFrame()) { valide = false; break; }
+        if (!session->WaitFrame(trame) || !session->BeginFrame()) {
+            valide = false;
+            break;
+        }
         NkXrView vues[NK_XR_EYE_COUNT]{};
         const bool localise = session->LocateViews(espace, trame.predictedDisplayTime, vues);
         NkChrono chrono;
-        const bool dessine = localise && affichage.Image(cabinet, pose, vues, stereo, indication, vise);
-        if (options.mesures) rendu.GetDevice()->WaitIdle();
+        const bool dessine =
+            localise && affichage.Image(cabinet, pose, vues, stereo, indication, vise);
+        if (options.mesures) {
+            rendu.GetDevice()->WaitIdle();
+        }
         const auto ms = chrono.Elapsed().ToMilliseconds();
         NkXrFrameEndInfo fin;
         fin.displayTime = trame.predictedDisplayTime;
-        if (!session->EndFrame(fin) || (!dessine && automatique)) { valide = false; break; }
-        if (!dessine) continue;
+        if (!session->EndFrame(fin) || (!dessine && automatique)) {
+            valide = false;
+            break;
+        }
+        if (!dessine) {
+            continue;
+        }
 
         if (options.essai && (images == 0 || images == ImagesEssai / 2)) {
             fprintf(stderr, "%s %ux%u : %u appels de rendu\n", stereo ? "Stéréo" : "Mono",
@@ -392,7 +467,10 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
             maximum = NkMax(maximum, ms);
         }
         ++images;
-        if ((options.essai && images == ImagesEssai) || (options.mesures && images == Chauffe + Echantillon)) break;
+        if ((options.essai && images == ImagesEssai) ||
+            (options.mesures && images == Chauffe + Echantillon)) {
+            break;
+        }
     }
     if (csv) {
         if (images == Chauffe + Echantillon) {
@@ -408,7 +486,7 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
            (!options.mesures || (csv && images == Chauffe + Echantillon));
 }
 
-}  // namespace
+} // namespace
 
 int nkmain(const nkentseu::NkEntryState& etat) {
     Options options;
@@ -417,12 +495,24 @@ int nkmain(const nkentseu::NkEntryState& etat) {
         options.api = NkGraphicsApi::NK_GFX_API_OPENGL;
     }
     for (const auto& argument : etat.UserArgs()) {
-        if (argument == "--essai") options.essai = true;
-        if (argument == "--opengl") options.api = NkGraphicsApi::NK_GFX_API_OPENGL;
-        if (argument == "--dx11") options.api = NkGraphicsApi::NK_GFX_API_DX11;
-        if (argument == "--mono") options.stereo = false;
-        if (argument == "--stereo") options.stereo = true;
-        if (argument == "--mesures") options.mesures = true;
+        if (argument == "--essai") {
+            options.essai = true;
+        }
+        if (argument == "--opengl") {
+            options.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+        }
+        if (argument == "--dx11") {
+            options.api = NkGraphicsApi::NK_GFX_API_DX11;
+        }
+        if (argument == "--mono") {
+            options.stereo = false;
+        }
+        if (argument == "--stereo") {
+            options.stereo = true;
+        }
+        if (argument == "--mesures") {
+            options.mesures = true;
+        }
     }
     Cabinet cabinet{};
     if (!cabinet.Charger("assets/cabinet-fictif")) {
@@ -438,7 +528,9 @@ int nkmain(const nkentseu::NkEntryState& etat) {
     fenetreConfig.minWidth = 880;
     fenetreConfig.minHeight = 550;
     NkWindow fenetre;
-    if (!fenetre.Create(fenetreConfig)) return 3;
+    if (!fenetre.Create(fenetreConfig)) {
+        return 3;
+    }
 
     NkDeviceInitInfo appareil;
     appareil.api = options.api;
@@ -446,7 +538,9 @@ int nkmain(const nkentseu::NkEntryState& etat) {
     appareil.width = fenetreConfig.width;
     appareil.height = fenetreConfig.height;
     NkIDevice* device = NkDeviceFactory::Create(appareil);
-    if (!device) return 4;
+    if (!device) {
+        return 4;
+    }
     auto cfg = NkRendererConfig::ForMinimal(appareil.api, appareil.width, appareil.height);
     cfg.subsystems = NK_SS_RENDER3D | NK_SS_RENDER2D | NK_SS_TEXT | NK_SS_OFFSCREEN;
     cfg.pipeline = NkPipelineMode::NK_FORWARD;
@@ -455,9 +549,13 @@ int nkmain(const nkentseu::NkEntryState& etat) {
     cfg.vsync = !options.mesures;
     auto* rendu = NkRenderer::Create(device, cfg);
     const bool initialise = rendu && (rendu->IsValid() || rendu->Initialize());
-    if (initialise && !options.mesures) rendu->SetFrameRateCap(60.f);
+    if (initialise && !options.mesures) {
+        rendu->SetFrameRateCap(60.f);
+    }
     const bool ok = initialise && Parcourir(fenetre, *rendu, cabinet, options);
-    if (rendu) NkRenderer::Destroy(rendu);
+    if (rendu) {
+        NkRenderer::Destroy(rendu);
+    }
     NkDeviceFactory::Destroy(device);
     return ok ? 0 : 5;
 }

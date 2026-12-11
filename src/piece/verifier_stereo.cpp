@@ -25,7 +25,8 @@ bool VerifierEcart(float ecartAttendu) {
         if (session->WaitFrame(trame) && session->BeginFrame()) {
             NkXrView vues[NK_XR_EYE_COUNT]{};
             const NkXrSpace scene(NkXrSpaceType::NK_XR_SPACE_STAGE);
-            const bool localisees = session->LocateViews(scene, trame.predictedDisplayTime, vues);
+            const bool localisees =
+                session->LocateViews(scene, trame.predictedDisplayTime, vues);
             NkXrFrameEndInfo fin;
             fin.displayTime = trame.predictedDisplayTime;
             const bool trameFermee = session->EndFrame(fin);
@@ -34,9 +35,8 @@ bool VerifierEcart(float ecartAttendu) {
                 const float erreur = ecartObserve - ecartAttendu;
                 const bool gaucheADroite = vues[0].position.x < vues[1].position.x;
                 reussi = gaucheADroite && erreur > -0.0001f && erreur < 0.0001f;
-                printf("%.0f mm demandes, %.2f mm observes, %s\n",
-                       1000.0f * ecartAttendu, 1000.0f * ecartObserve,
-                       reussi ? "OK" : "verification echouee");
+                printf("%.0f mm demandes, %.2f mm observes, %s\n", 1000.0f * ecartAttendu,
+                       1000.0f * ecartObserve, reussi ? "OK" : "verification echouee");
             }
         }
         session->RequestExit();
@@ -46,7 +46,7 @@ bool VerifierEcart(float ecartAttendu) {
     return reussi;
 }
 
-}  // namespace
+} // namespace
 
 int main() {
     const bool ecart60 = VerifierEcart(0.060f);
