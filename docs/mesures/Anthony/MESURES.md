@@ -1,0 +1,31 @@
+# VR-06 · PEE STEVE ANTHONY
+
+**Affichage, interaction et intégration** · Synthèse technique jusqu’au jalon S3.
+
+Fiche de module préparée avec Codex. Aucun relevé personnel identifié dans le dossier reçu. Les calculs, les paramètres du code et les essais de développement ci-dessous sont attribués à leur source.
+
+Lecture des fichiers du projet le 28/12/2026. Les numéros S1 à S6 désignent les fonctions du jalon, indépendamment de la date des essais.
+
+## Cadence de référence
+
+Contrôle Codex du 11/12/2026 sur un seul poste Windows x86-64, Core i7-8750H, GeForce GTX 1060, kits séparés, Jenga 2.12.0 et Clang 18.1.8. DirectX 11, Debug, fenêtre de 1 120 × 680. Après 24 images de chauffe, 60 images sont chronométrées par condition, pose fixe, synchronisation verticale désactivée.
+
+La scène vide en stéréo donne une moyenne de **6,0477 ms** par image, entre 3,4889 et 13,8377 ms. [CSV S1](../reference-S1.csv)
+
+## S1 · Échelle et stéréo
+
+Le test de stéréo du prototype a demandé 60 puis 68 mm. Les valeurs retournées sont 60,00 et 68,00 mm à la précision affichée. Le programme de contrôle vérifie aussi l’ordre gauche-droite des yeux.
+
+## S2 · Déplacement et mobilier
+
+Le [test de visée](../../../src/interaction/verifier_interaction.cpp) place cinq boîtes. Dans l’axe du regard, les centres des deux cibles sont à 2 et 4 m. Le test attend la cible proche avec une portée de 5 m, puis aucune avec une portée de 1 m.
+
+## S3 · Interface et son
+
+Le [filtre de regard](../../../src/interaction/objets.cpp) compare la durée à 1 000 000 000 ns avec une inégalité stricte. Le test de rotation repart à 1,2 s. Il attend une sélection à 2,200000001 s, après un refus à 2,2 s.
+
+## Traçabilité
+
+Les tests exécutables du 28/12/2026 portent sur les anciens paquets du prototype. [Commandes, dates et sorties](../controles-vr06.txt) · [Bilan du jalon](../../../MESURES.md)
+
+Pour un essai sur ton poste, conserve ton CSV et le compte rendu daté sous `essais/` dans ce dossier. Indique dans ton journal la configuration, l’observation personnelle et le lien vers le commit.

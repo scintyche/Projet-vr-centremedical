@@ -1,0 +1,30 @@
+CONTRÔLES DU PROTOTYPE EXÉCUTÉS PAR CODEX
+Les trois commandes ont été lancées dans des copies temporaires des paquets Windows
+indiqués, sur le poste de travail de la session. Les heures correspondent au lancement.
+Les lignes suivantes sont des extraits des sorties des exécutables. Ces contrôles
+concernent les anciens binaires et ne constituent pas des essais des trois élèves.
+
+2026-12-28T10:26:08+01:00
+VR06-v1.1-complet-Windows.zip
+outils/verification/VerifierInteraction.exe
+Code de sortie 0
+Selection, rotation ignoree, regard prolonge, saisie, deplacement et pose : OK.
+SHA-256 du binaire 9e89cf0aaba611928247a5fb71ad55dc72bfb3fa6682d381f69b605eb86fe11b
+
+2026-12-28T10:26:09+01:00
+VR06-v1.1-complet-Windows.zip
+outils/verification/VerifierStereo.exe
+Code de sortie 0
+60 mm demandes, 60.00 mm observes, OK
+68 mm demandes, 68.00 mm observes, OK
+SHA-256 du binaire 06099d6c890f771a2e8bb8b1e94d17039ba7a3b80e5a61fd5f47fd9bf4899f8c
+
+2026-12-28T10:26:12+01:00
+VR06-Windows-style-Rihen.zip
+CabinetFictif.exe --essai --dx11
+Code de sortie 0
+NKAudio WASAPI et sept WAV : OK
+Mono 1120x680 : 244 appels de rendu
+Stéréo 1120x680 : 335 appels de rendu
+Clics du panneau : OK. Redimensionnement 1000x610 : OK.
+SHA-256 du binaire 0d048b45c0893d4ac3ebc6c0a1b515743405bf20b227e986c0e47ec70d4c0dbb
