@@ -155,6 +155,9 @@ public:
         if (!formes_.Initialiser(moteur_)) {
             return false;
         }
+        for (const auto& forme : cabinet.salle) {
+            decor_.PushBack(formes_.Preparer(forme, {}));
+        }
 
         NkOffscreenDesc opt;
         opt.width = moteur_.GetWidth() / 2;
@@ -176,7 +179,7 @@ public:
 
     bool Image(const Cabinet& cabinet, const Visite& visite, const NkXrPose& actif,
                const NkXrPose& accompagnant, const NkXrView* vues, const char* info,
-               int objetVise, const InterfaceVisite& ui, float angleFauteuil) {
+               int objetVise, const InterfaceVisite& ui, float angleFauteuil, bool optimiser) {
         const uint32 largeur = moteur_.GetWidth();
         const uint32 hauteur = moteur_.GetHeight();
         if (yeux_[0]->GetWidth() != largeur / 2 || yeux_[0]->GetHeight() != hauteur) {
@@ -207,13 +210,14 @@ public:
                 scene.camera.SetFovAsym(fov.angleLeft, fov.angleRight, fov.angleUp,
                                         fov.angleDown);
                 projections[numero] = scene.camera.GetViewProj();
-                Dessiner(cabinet, visite, accompagnant, scene, &cible, angleFauteuil);
+                Dessiner(cabinet, visite, accompagnant, scene, &cible, angleFauteuil,
+                         optimiser);
             }
         } else {
             auto scene =
                 Scene(cabinet, visite, actif.position, actif.orientation, largeur, hauteur);
             projections[0] = scene.camera.GetViewProj();
-            Dessiner(cabinet, visite, accompagnant, scene, nullptr, angleFauteuil);
+            Dessiner(cabinet, visite, accompagnant, scene, nullptr, angleFauteuil, optimiser);
         }
 
         auto* dessin = moteur_.GetRender2D();
@@ -301,7 +305,8 @@ private:
     }
 
     void Dessiner(const Cabinet& cabinet, const Visite& visite, const NkXrPose& accompagnant,
-                  const NkSceneContext& scene, NkOffscreenTarget* cible, float angleFauteuil) {
+                  const NkSceneContext& scene, NkOffscreenTarget* cible, float angleFauteuil,
+                  bool optimiser) {
         auto& troisD = *moteur_.GetRender3D();
         auto* cmd = moteur_.GetCmd();
         if (cible) {
@@ -309,8 +314,12 @@ private:
             troisD.OnResize(cible->GetWidth(), cible->GetHeight());
         }
         troisD.BeginScene(scene);
-        for (const auto& forme : cabinet.salle) {
-            formes_.Dessiner(troisD, forme);
+        if (optimiser) {
+            troisD.SubmitMany(&decor_[0], (uint32)decor_.Size());
+        } else {
+            for (const auto& forme : cabinet.salle) {
+                formes_.Dessiner(troisD, forme);
+            }
         }
 
         for (int index = 0; index < NombreMeubles; ++index) {
@@ -363,6 +372,7 @@ private:
 
     NkRenderer& moteur_;
     RenduCabinet formes_;
+    NkVector<NkDrawCall3D> decor_;
     NkOffscreenTarget* yeux_[2]{};
     NkFontHandle font_;
 };
@@ -448,7 +458,7 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
     double maximum = 0.0;
     FILE* chiffres = options.mesures ? fopen("MESURES.csv", "w") : nullptr;
     if (chiffres) {
-        fprintf(chiffres, "mode,images,moyenne_ms,min_ms,max_ms\n");
+        fprintf(chiffres, "mode,prediction,cache,images,moyenne_ms,min_ms,max_ms\n");
     }
 
     while (fenetre.IsOpen() && !termine) {
@@ -627,8 +637,10 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
             }
         }
 
+        const int mode = images / ParMode;
         if (options.mesures) {
-            ui.stereo = true;
+            ui.stereo = mode >= 2;
+            prediction = mode != 3;
         }
         if (options.essai) {
             ui.stereo = images >= ModeEssai / 2;
@@ -728,7 +740,7 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
         const bool dessine =
             vuesDisponibles &&
             affichage.Image(cabinet, visite, affichagePose, personas[1 - actif].pose, vues,
-                            texte, cible, ui, angleFauteuil);
+                            texte, cible, ui, angleFauteuil, !options.mesures || mode != 0);
         if (options.mesures) {
             rendu.GetDevice()->WaitIdle();
         }
@@ -757,15 +769,17 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
             minimum = NkMin(minimum, ms);
             maximum = NkMax(maximum, ms);
             if ((images + 1) % ParMode == 0 && chiffres) {
-                fprintf(chiffres, "stereo,%d,%.4f,%.4f,%.4f\n", ParMode - Chauffe,
-                        total / (ParMode - Chauffe), minimum, maximum);
+                fprintf(chiffres, "%s,%d,%d,%d,%.4f,%.4f,%.4f\n", ui.stereo ? "stereo" : "mono",
+                        prediction, mode != 0, ParMode - Chauffe, total / (ParMode - Chauffe),
+                        minimum, maximum);
                 fflush(chiffres);
                 minimum = 1e9;
                 maximum = total = 0.0;
             }
         }
         ++images;
-        if ((options.essai && images >= ModeEssai) || (options.mesures && images >= ParMode)) {
+        if ((options.essai && images >= ModeEssai) ||
+            (options.mesures && images >= ParMode * 4)) {
             break;
         }
     }
@@ -784,7 +798,7 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
                 redimensionne ? "OK" : "ECHEC");
         reussi &= commandes && redimensionne;
     }
-    return reussi && (!options.mesures || (chiffres && images == ParMode)) &&
+    return reussi && (!options.mesures || (chiffres && images == ParMode * 4)) &&
            (!options.essai || images == ModeEssai);
 }
 

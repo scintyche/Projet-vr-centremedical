@@ -1,6 +1,6 @@
 # VR-06 · PEE STEVE ANTHONY
 
-**Affichage, interaction et intégration** · Synthèse technique jusqu’au jalon S3.
+**Affichage, interaction et intégration** · Synthèse technique jusqu’au jalon S4.
 
 Fiche de module préparée avec Codex. Aucun relevé personnel identifié dans le dossier reçu. Les calculs, les paramètres du code et les essais de développement ci-dessous sont attribués à leur source.
 
@@ -11,6 +11,8 @@ Lecture des fichiers du projet le 28/12/2026. Les numéros S1 à S6 désignent l
 Contrôle Codex du 11/12/2026 sur un seul poste Windows x86-64, Core i7-8750H, GeForce GTX 1060, kits séparés, Jenga 2.12.0 et Clang 18.1.8. DirectX 11, Debug, fenêtre de 1 120 × 680. Après 24 images de chauffe, 60 images sont chronométrées par condition, pose fixe, synchronisation verticale désactivée.
 
 La scène vide en stéréo donne une moyenne de **6,0477 ms** par image, entre 3,4889 et 13,8377 ms. [CSV S1](../reference-S1.csv)
+
+Les quatre conditions de S4 proviennent du même banc. [CSV S4](../reference-S4.csv)
 
 ## S1 · Échelle et stéréo
 
@@ -23,6 +25,10 @@ Le [test de visée](../../../src/interaction/verifier_interaction.cpp) place cin
 ## S3 · Interface et son
 
 Le [filtre de regard](../../../src/interaction/objets.cpp) compare la durée à 1 000 000 000 ns avec une inégalité stricte. Le test de rotation repart à 1,2 s. Il attend une sélection à 2,200000001 s, après un refus à 2,2 s.
+
+## S4 · Comparaison de cadence
+
+À cache et prédiction actifs, la stéréo change la moyenne de 6,2182 à 6,1959 ms. L’écart stéréo moins mono vaut **−0,0223 ms**. Sur une seule série, ce signe ne démontre aucun avantage reproductible de la stéréo.
 
 ## Traçabilité
 
