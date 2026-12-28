@@ -121,6 +121,7 @@ void Deplacement(const Cabinet& cabinet, const NkKeyboardInputState& clavier, Nk
 struct Options {
     bool essai = false;
     bool mesures = false;
+    bool capture = false;
     bool stereo = false;
     NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_DX11;
 };
@@ -149,9 +150,12 @@ public:
                 moteur_.DestroyOffscreen(oeil);
             }
         }
+        if (capture_) {
+            moteur_.DestroyOffscreen(capture_);
+        }
     }
 
-    bool Ouvrir(const Cabinet& cabinet) {
+    bool Ouvrir(const Cabinet& cabinet, bool prendreImages) {
         if (!formes_.Initialiser(moteur_)) {
             return false;
         }
@@ -169,6 +173,15 @@ public:
                 return false;
             }
         }
+        if (prendreImages) {
+            opt.width = moteur_.GetWidth();
+            opt.readback = true;
+            capture_ = moteur_.CreateOffscreen(opt);
+            if (!capture_ || !capture_->IsValid()) {
+                return false;
+            }
+        }
+
         auto* texte = moteur_.GetTextRenderer();
         font_ = texte->LoadFont("C:/Windows/Fonts/segoeui.ttf", 23.f);
         if (!font_.IsValid()) {
@@ -188,6 +201,9 @@ public:
                 if (!oeil->Resize(largeur / 2, hauteur)) {
                     return false;
                 }
+            }
+            if (capture_ && !capture_->Resize(largeur, hauteur)) {
+                return false;
             }
         }
         if (!moteur_.BeginFrame()) {
@@ -217,7 +233,7 @@ public:
             auto scene =
                 Scene(cabinet, visite, actif.position, actif.orientation, largeur, hauteur);
             projections[0] = scene.camera.GetViewProj();
-            Dessiner(cabinet, visite, accompagnant, scene, nullptr, angleFauteuil, optimiser);
+            Dessiner(cabinet, visite, accompagnant, scene, capture_, angleFauteuil, optimiser);
         }
 
         auto* dessin = moteur_.GetRender2D();
@@ -226,16 +242,21 @@ public:
         cmd->SetViewport({0.f, 0.f, float(largeur), float(hauteur)});
         cmd->SetScissor({0, 0, int(largeur), int(hauteur)});
         dessin->Begin(cmd, largeur, hauteur);
-        if (stereo) {
+        if (stereo || capture_) {
             const bool inverse = NkOffscreenStoredIsBottomUp(moteur_.GetConfig().api);
             const NkRectF uv = inverse ? NkRectF{0, 1, 1, -1} : NkRectF{0, 0, 1, 1};
             const NkVec4f filtre{1.f, 1.f, 1.f, 1.f};
-            dessin->DrawSprite({0, 0, largeur * 0.5f, float(hauteur)},
-                               yeux_[0]->GetColorResult(), filtre, uv);
-            dessin->DrawSprite({largeur * 0.5f, 0, largeur * 0.5f, float(hauteur)},
-                               yeux_[1]->GetColorResult(), filtre, uv);
-            dessin->FillRect({largeur * 0.5f - 1.f, 0, 2, float(hauteur)},
-                             {0.04f, 0.10f, 0.10f, 1.f});
+            if (stereo) {
+                dessin->DrawSprite({0, 0, largeur * 0.5f, float(hauteur)},
+                                   yeux_[0]->GetColorResult(), filtre, uv);
+                dessin->DrawSprite({largeur * 0.5f, 0, largeur * 0.5f, float(hauteur)},
+                                   yeux_[1]->GetColorResult(), filtre, uv);
+                dessin->FillRect({largeur * 0.5f - 1.f, 0, 2, float(hauteur)},
+                                 {0.04f, 0.10f, 0.10f, 1.f});
+            } else {
+                dessin->DrawSprite({0, 0, float(largeur), float(hauteur)},
+                                   capture_->GetColorResult(), filtre, uv);
+            }
         }
 
         const float w = float(largeur);
@@ -274,6 +295,11 @@ public:
         moteur_.Present();
         moteur_.EndFrame();
         return true;
+    }
+
+    bool Capturer(const char* chemin) {
+        moteur_.GetDevice()->WaitIdle();
+        return capture_ && capture_->Capture(chemin);
     }
 
 private:
@@ -374,6 +400,7 @@ private:
     RenduCabinet formes_;
     NkVector<NkDrawCall3D> decor_;
     NkOffscreenTarget* yeux_[2]{};
+    NkOffscreenTarget* capture_ = nullptr;
     NkFontHandle font_;
 };
 
@@ -401,6 +428,27 @@ bool Orientation(Controle& visiteur, const NkKeyboardInputState& clavier, NkVec2
     return NkAbs(dx) > 0.00001f || NkAbs(dy) > 0.00001f;
 }
 
+NkXrPose PointDeVue(const Cabinet& cabinet, int etape) {
+    const NkVec3f cameras[] = {
+        {0.85f, 1.23f, -0.47f}, {1.20f, 1.26f, -1.22f}, {3.03f, 1.34f, -0.76f},
+        {3.10f, 1.28f, -0.60f}, {0.83f, 1.21f, -1.09f}, {1.29f, 1.32f, -2.45f},
+        {2.44f, 1.29f, -3.15f},
+    };
+    NkXrPose resultat;
+    resultat.position = cameras[etape];
+    const auto index = EtapeVisite(etape).instrument;
+    NkVec3f cible = index == AucunObjet
+                        ? NkVec3f{etape == 0 ? 2.57f : 0.82f, 0.97f, etape == 0 ? -2.55f : 0.f}
+                        : cabinet.objets[index].centre;
+    if (index == 1) {
+        cible.y += 0.42f;
+    }
+    const auto dir = (cible - resultat.position).Normalized();
+    resultat.orientation = OrientationDroite(
+        NkAtan2(-dir.x, -dir.z), NkAtan2(dir.y, NkSqrt(dir.x * dir.x + dir.z * dir.z)));
+    return resultat;
+}
+
 bool EssaiSauvegarde(Cabinet& cabinet) {
     const Visite attendu{3, false, true, 0.65f};
     const auto point = cabinet.objets[3].centre;
@@ -417,10 +465,10 @@ bool EssaiSauvegarde(Cabinet& cabinet) {
 
 bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Options& options) {
     Affichage affichage(rendu);
-    if (!affichage.Ouvrir(cabinet)) {
+    if (!affichage.Ouvrir(cabinet, options.capture)) {
         return false;
     }
-    const bool automatique = options.essai || options.mesures;
+    const bool automatique = options.essai || options.mesures || options.capture;
     Sons sons;
     const bool audio = sons.Ouvrir();
     fprintf(stderr, "NKAudio WASAPI et sept WAV : %s\n", audio ? "OK" : "indisponibles");
@@ -668,6 +716,12 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
         if (options.essai) {
             ui.stereo = images >= ModeEssai / 2;
         }
+        if (options.capture) {
+            ui.stereo = false;
+            visite.etape = images / 4;
+            visite.lampeAllumee = visite.etape >= 2;
+        }
+
         NkXrFrameState trame;
         if (!session->WaitFrame(trame) || !session->BeginFrame()) {
             reussi = false;
@@ -690,6 +744,9 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
         if (!ui.pause && !automatique) {
             teteEnMouvement = Orientation(controle, entree.GetKeyboard(), souris, secondes);
             Deplacement(cabinet, entree.GetKeyboard(), controle.pose, secondes);
+        }
+        if (options.capture) {
+            controle.pose = PointDeVue(cabinet, visite.etape);
         }
         const auto& pose = controle.pose;
         sons.Ecouter(pose);
@@ -801,6 +858,10 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
                     rendu.GetWidth(), rendu.GetHeight(), rendu.GetStats().drawCalls);
             fflush(stderr);
         }
+        if (options.capture && images % 4 == 3) {
+            const auto fichier = NkString::Format("etape-%d.png", visite.etape + 1);
+            reussi &= affichage.Capturer(fichier.CStr());
+        }
         if (options.mesures && images % ParMode >= Chauffe) {
             total += ms;
             minimum = NkMin(minimum, ms);
@@ -816,7 +877,8 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
         }
         ++images;
         if ((options.essai && images >= ModeEssai) ||
-            (options.mesures && images >= ParMode * 4)) {
+            (options.mesures && images >= ParMode * 4) ||
+            (options.capture && images >= NombreEtapes * 4)) {
             break;
         }
     }
@@ -836,7 +898,8 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
         reussi &= commandes && redimensionne;
     }
     return reussi && (!options.mesures || (chiffres && images == ParMode * 4)) &&
-           (!options.essai || images == ModeEssai);
+           (!options.essai || images == ModeEssai) &&
+           (!options.capture || images == NombreEtapes * 4);
 }
 
 } // namespace
@@ -865,6 +928,9 @@ int nkmain(const nkentseu::NkEntryState& etat) {
         }
         if (argument == "--mesures") {
             options.mesures = true;
+        }
+        if (argument == "--captures") {
+            options.capture = true;
         }
     }
     Cabinet cabinet{};

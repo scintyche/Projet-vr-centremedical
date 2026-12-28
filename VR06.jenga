@@ -26,3 +26,10 @@ with workspace("VR06", location="."):
         cppdialect("C++17")
         files(["src/cabinet/**.cpp", "src/piece/cabinet.cpp", "src/interface/**.cpp", "src/interaction/objets.cpp"])
         user3d()
+
+    with project("FabriquerDemo"):
+        consoleapp()
+        language("C++")
+        cppdialect("C++17")
+        files(["outils/fabriquer_demo.cpp"])
+        user3d()

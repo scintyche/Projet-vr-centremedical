@@ -1,6 +1,6 @@
 # VR-06 · PEE STEVE ANTHONY
 
-**Affichage, interaction et intégration** · Synthèse technique jusqu’au jalon S5.
+**Affichage, interaction et intégration** · Synthèse technique jusqu’au jalon S6.
 
 Fiche de module préparée avec Codex. Aucun relevé personnel identifié dans le dossier reçu. Les calculs, les paramètres du code et les essais de développement ci-dessous sont attribués à leur source.
 
@@ -33,6 +33,10 @@ Le [filtre de regard](../../../src/interaction/objets.cpp) compare la durée à 
 ## S5 · Sauvegarde et relecture
 
 Dans le [test de relecture](../../../src/cabinet/main.cpp), le programme déplace temporairement le tabouret de 0,20 m après l’écriture du fichier. Le critère d’acceptation exige une erreur inférieure à 0,001 m sur X après restauration.
+
+## S6 · Contrôle du paquet
+
+Le contrôle DirectX 11 du paquet Windows a compté 244 appels de rendu en mono et 335 en stéréo à 1 120 × 680. Les 91 appels supplémentaires représentent 37,3 % du nombre initial. Ce décompte ne mesure pas la durée d’une image.
 
 ## Traçabilité
 

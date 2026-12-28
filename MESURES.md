@@ -1,6 +1,6 @@
 # VR-06 · Mesures du cabinet
 
-Jalon S5 · Les résultats historiques proviennent du prototype avec les kits séparés. Les sources distribuées pour la reprise ciblent R3D 1.1.0.
+Jalon S6 · Les résultats historiques proviennent du prototype avec les kits séparés. Les sources distribuées pour la reprise ciblent R3D 1.1.0.
 
 ## Fiches des trois modules
 
@@ -32,3 +32,7 @@ Relancer la même commande depuis le build S4. Quatre blocs suivent chacun 24 im
 Dans ce relevé, la différence avec le cache en mono vaut +0.029 ms. La différence stéréo moins mono avec le cache vaut -0.022 ms. La différence prédiction active moins inactive en stéréo vaut -0.031 ms. Le protocole mesure le temps de rendu d’une pose fixe. [CSV brut](docs/mesures/reference-S4.csv)
 
 Cette série ne montre aucun gain pour le cache. Répéter les quatre conditions sur chaque poste avant de conclure à un effet reproductible.
+
+## S6. Paquet final
+
+Le 28/12/2026, le contrôle DirectX 11 de la version Windows a validé les clics du panneau, le redimensionnement, le chargement des sept WAV et le cycle de sauvegarde. Les relevés joints décrivent les binaires utilisés. Les trois modules sont analysés dans les fiches en haut de page.
