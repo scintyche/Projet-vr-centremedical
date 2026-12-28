@@ -8,3 +8,4 @@ Propositions reprises du prototype. Chaque membre documente les décisions qu’
 | S2 | Se déplacer | Téléportation entre points fixes ou marche continue | Marche continue lente et collisions. L’utilisateur s’arrête précisément devant un meuble et contrôle le rythme. |
 | S3 | Faire entendre un instrument | Jouer un son au centre ou à la position de l’appareil | Source mono positionnelle dans NKAudio. La tête pilotée sert d’auditeur, le volume est réglable. |
 | S4 | Réduire le coût de rendu | Recalculer les transformations du décor ou mettre en cache les appels du décor statique | Stockage des appels statiques. Les objets mobiles restent recalculés et le banc compare les deux conditions. |
+| S5 | Relire une disposition | Bloc binaire ou texte versionné | Texte versionné et validation avant application. Le format est inspectable pendant les essais. |

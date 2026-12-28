@@ -1,6 +1,6 @@
 # VR-06 · Mesures du cabinet
 
-Jalon S4 · Les résultats historiques proviennent du prototype avec les kits séparés. Les sources distribuées pour la reprise ciblent R3D 1.1.0.
+Jalon S5 · Les résultats historiques proviennent du prototype avec les kits séparés. Les sources distribuées pour la reprise ciblent R3D 1.1.0.
 
 ## Fiches des trois modules
 

@@ -1,8 +1,8 @@
-# VR‑06 — Cadence, stéréo et optimisation
+# VR‑06 — Sauvegarde et relecture
 
-Visite préparatoire d’un cabinet dentaire pour un enfant inquiet et le parent qui l’accompagne. Le prototype reproduit un cabinet fictif à l’échelle 1 et s’exécute sur écran dans NKXR. Classe ANI‑IA‑4087, étape S4.
+Visite préparatoire d’un cabinet dentaire pour un enfant inquiet et le parent qui l’accompagne. Le prototype reproduit un cabinet fictif à l’échelle 1 et s’exécute sur écran dans NKXR. Classe ANI‑IA‑4087, étape S5.
 
-Banc de cadence sur quatre conditions. Mesure du surcoût stéréo, comparaison prédiction active/inactive et cache du décor avant/après.
+Sauvegarde versionnée de la disposition et des réglages. Lecture validée avant application.
 
 ## Construire et lancer sous Windows
 
@@ -18,7 +18,7 @@ $nk = Join-Path $env:USERPROFILE 'AppData/Local/Programs/NKCode'
 
 Rester à la racine pour que le programme trouve `assets`. Avec `Kits/R3D` dans le dossier du projet ou `%LOCALAPPDATA%/Jenga/kits/R3D`, le script trouve le kit sans l’option `-Kit`. `rendu.ini` permet de choisir `dx11` ou `opengl`.
 
-Exécuter `--mesures --dx11` sur chaque machine avec les réglages décrits dans `MESURES.md`. Comparer les lignes à prédiction égale pour isoler le cache et la stéréo, puis les deux lignes stéréo pour la prédiction.
+Déplacer le tabouret, appuyer sur **F5**, quitter, relancer et appuyer sur **F9**. Vérifier la position, l’étape, le fauteuil, la lampe et le volume. Lancer également `--essai --dx11`.
 
 Le fichier `rendu.ini` sélectionne `dx11` ou `opengl`. `NK_XR_SIM_IPD` permet de fixer l’écart des yeux en mètres avant le lancement. `--essai` vérifie automatiquement les deux vues. Les conditions de mesure figurent dans [MESURES.md](MESURES.md).
 

@@ -1,6 +1,6 @@
 # VR-06 · PEE STEVE ANTHONY
 
-**Affichage, interaction et intégration** · Synthèse technique jusqu’au jalon S4.
+**Affichage, interaction et intégration** · Synthèse technique jusqu’au jalon S5.
 
 Fiche de module préparée avec Codex. Aucun relevé personnel identifié dans le dossier reçu. Les calculs, les paramètres du code et les essais de développement ci-dessous sont attribués à leur source.
 
@@ -29,6 +29,10 @@ Le [filtre de regard](../../../src/interaction/objets.cpp) compare la durée à 
 ## S4 · Comparaison de cadence
 
 À cache et prédiction actifs, la stéréo change la moyenne de 6,2182 à 6,1959 ms. L’écart stéréo moins mono vaut **−0,0223 ms**. Sur une seule série, ce signe ne démontre aucun avantage reproductible de la stéréo.
+
+## S5 · Sauvegarde et relecture
+
+Dans le [test de relecture](../../../src/cabinet/main.cpp), le programme déplace temporairement le tabouret de 0,20 m après l’écriture du fichier. Le critère d’acceptation exige une erreur inférieure à 0,001 m sur X après restauration.
 
 ## Traçabilité
 

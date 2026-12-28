@@ -401,6 +401,20 @@ bool Orientation(Controle& visiteur, const NkKeyboardInputState& clavier, NkVec2
     return NkAbs(dx) > 0.00001f || NkAbs(dy) > 0.00001f;
 }
 
+bool EssaiSauvegarde(Cabinet& cabinet) {
+    const Visite attendu{3, false, true, 0.65f};
+    const auto point = cabinet.objets[3].centre;
+    if (!SauverVisite(cabinet, attendu, "vr06-verification.etat")) {
+        return false;
+    }
+    cabinet.objets[3].centre.x += 0.20f;
+    Visite lu;
+    const bool valide = ChargerVisite(cabinet, lu, "vr06-verification.etat");
+    return valide && lu.etape == attendu.etape && lu.lampeAllumee && !lu.fauteuilIncline &&
+           NkAbs(cabinet.objets[3].centre.x - point.x) < 0.001f &&
+           NkAbs(lu.volume - attendu.volume) < 0.001f;
+}
+
 bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Options& options) {
     Affichage affichage(rendu);
     if (!affichage.Ouvrir(cabinet)) {
@@ -410,6 +424,11 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
     Sons sons;
     const bool audio = sons.Ouvrir();
     fprintf(stderr, "NKAudio WASAPI et sept WAV : %s\n", audio ? "OK" : "indisponibles");
+    if (options.essai && !EssaiSauvegarde(cabinet)) {
+        fputs("Échec du contrôle de sauvegarde/relecture.\n", stderr);
+        return false;
+    }
+
     NkXrSessionDesc desc;
     desc.window = &fenetre;
     desc.simulator.eyeHeightMeters = 1.18f;
@@ -464,6 +483,8 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
     while (fenetre.IsOpen() && !termine) {
         bool action = false;
         bool ecouter = false;
+        bool sauvegarder = false;
+        bool charger = false;
         NkVec2f souris{};
         const auto sonObjet = [&](int index) {
             sons.Jouer(index, cabinet.objets[index].centre);
@@ -605,6 +626,8 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
             } else {
                 ecouter |= cle == NkKey::NK_E;
             }
+            sauvegarder |= cle == NkKey::NK_F5;
+            charger |= cle == NkKey::NK_F9;
         }
         if (termine) {
             break;
@@ -709,13 +732,27 @@ bool Parcourir(NkWindow& fenetre, NkRenderer& rendu, Cabinet& cabinet, const Opt
                 sonObjet(instrument);
             }
         }
+        if (sauvegarder) {
+            message = SauverVisite(cabinet, visite, "ma-visite.vr06")
+                          ? "Visite sauvegardée."
+                          : "Impossible d’écrire ma-visite.vr06.";
+        }
+        if (charger) {
+            saisie.Poser();
+            objetTenu = AucunObjet;
+            const bool fait = ChargerVisite(cabinet, visite, "ma-visite.vr06");
+            sons.Volume(visite.volume);
+            message =
+                fait ? "Disposition et étape restaurées." : "Sauvegarde absente ou invalide.";
+        }
+
         const auto direction = NkXrForward(pose.orientation);
         ui.visePanneau = !ui.pause && RegardePanneau(pose);
         const int explique = regard.Actualiser(cible, direction, NkXrSession::Now(),
                                                ui.pause || teteEnMouvement);
         const char* texte = message.CStr();
         if (aide) {
-            texte = "O panneau · F2 mono/stéréo · Tab parent/enfant";
+            texte = "O panneau · F2 mono/stéréo · Tab parent/enfant · F5 sauver · F9 relire";
         } else if (ui.visePanneau) {
             texte = "Appuie sur E pour ouvrir les commandes du cabinet.";
         } else if (objetTenu != AucunObjet) {
