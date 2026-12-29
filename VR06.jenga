@@ -4,30 +4,32 @@ from Jenga import *
 with workspace("VR06", location="."):
     configurations(["Debug", "Release"])
     architecture("x86_64")
-    loadkit(environ.get("VR06_NKXR_KIT", "NKXR"))
-    loadkit(environ.get("VR06_NKCOLLISION_KIT", "NKCollision"))
-    loadkit(environ.get("VR06_NKRENDERER_KIT", "NKRenderer"))
+    loadkit(environ.get("VR06_R3D_KIT", "R3D"))
 
     with project("VerifierStereo"):
         consoleapp()
         language("C++")
         cppdialect("C++17")
         files(["src/piece/verifier_stereo.cpp"])
-        usenkxr()
+        user3d()
 
     with project("VerifierInteraction"):
         consoleapp()
         language("C++")
         cppdialect("C++17")
         files(["src/interaction/**.cpp"])
-        usenkxr()
-        usenkcollision()
+        user3d()
 
     with project("CabinetFictif"):
         windowedapp()
         language("C++")
         cppdialect("C++17")
-        files(["src/cabinet/**.cpp", "src/piece/cabinet.cpp", "src/interaction/objets.cpp"])
-        usenkrenderer()
-        usenkxr()
-        usenkcollision()
+        files(["src/cabinet/**.cpp", "src/piece/cabinet.cpp", "src/interface/**.cpp", "src/interaction/objets.cpp"])
+        user3d()
+
+    with project("FabriquerDemo"):
+        consoleapp()
+        language("C++")
+        cppdialect("C++17")
+        files(["outils/fabriquer_demo.cpp"])
+        user3d()

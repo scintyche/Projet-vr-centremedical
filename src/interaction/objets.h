@@ -1,6 +1,5 @@
 #pragma once
 
-#include "NKCollision/NkColTypes.h"
 #include "NKXR/NkXrPose.h"
 
 namespace vr06 {

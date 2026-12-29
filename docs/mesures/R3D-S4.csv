@@ -1,0 +1,5 @@
+mode,prediction,cache,images,moyenne_ms,min_ms,max_ms
+mono,1,0,60,6.9910,4.6166,22.4304
+mono,1,1,60,6.6206,4.0008,30.0269
+stereo,1,1,60,8.0981,4.1965,32.1850
+stereo,0,1,60,6.4381,3.3495,27.9811

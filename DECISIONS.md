@@ -1,8 +1,12 @@
-# Décisions VR‑06
+# Décisions techniques du cabinet
 
-Propositions reprises du prototype. Chaque membre documente les décisions qu’il a vérifiées, discutées ou modifiées.
+Choix du prototype classés par jalon. Les dates de dépôt sont dans [l’historique](docs/HISTORIQUE.md).
 
-| Jalon | Problème | Deux options | Choix et raison |
-
-| S1 |: Modéliser la pièce | Relever un cabinet autorisé ou travailler sur un plan de prototype | Plan documenté pour le prototype à distance. Les cotes, vues générées et conditions de validation sont signalées dans `docs/PIECE.md`. |
-| S2 |: Se déplacer | Téléportation entre points fixes ou marche continue | Marche continue lente et collisions. L’utilisateur s’arrête précisément devant un meuble et contrôle le rythme. |
+| Jalon | Problème | Option A | Option B | Choix | Raison |
+| --- | --- | --- | --- | --- | --- |
+| S1 | Quelle géométrie utiliser en attendant le terrain ? | Suspendre la modélisation | Construire un plan fictif | Plan fictif de 4,80 × 3,60 m | Tester l’échelle interne et la stéréo en attendant la décision du formateur sur le sujet. |
+| S2 | Comment approcher un meuble ? | Téléportation | Marche lente | Marche continue avec collisions | Permettre un arrêt précis sans saut de point de vue. |
+| S3 | Où jouer les bruits ? | Au centre du casque | Sur chaque appareil | Sources mono spatialisées | Associer le bruit à la position de l’appareil et à la tête active. |
+| S4 | Comment réduire le travail du rendu ? | Tout recalculer | Réutiliser les appels statiques | Cache du décor fixe | Mesurer le coût du décor en conservant le mouvement du fauteuil. |
+| S5 | Comment conserver la disposition ? | Bloc binaire | Texte versionné | Texte validé avant application | Détecter une version inconnue ou un fichier incomplet avant de modifier la scène. |
+| S6 | Comment lancer la visite sur un autre PC ? | Compilation locale | Paquet Windows | Exécutable et ressources en ZIP | Permettre l’essai sans installation du kit de développement. |
