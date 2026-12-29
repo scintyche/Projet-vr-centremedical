@@ -7,8 +7,10 @@ Jalon S6 · Les résultats historiques proviennent du prototype avec les kits s�
 | Responsable | Domaine | Fiche technique |
 | --- | --- | --- |
 | PEE STEVE ANTHONY | Affichage, interaction et intégration | [Mesures d’Anthony](docs/mesures/Anthony/MESURES.md) |
-| TENKOU MAIBAPE SCINTYCHE JOYCE | Plan, échelle et mobilier | Fiche du module de Scintyche à intégrer |
-| AKAME AKAME CHRISTIAN | Visite, son et accompagnement | Fiche du module de Christian à intégrer |
+| TENKOU MAIBAPE SCINTYCHE JOYCE | Plan, échelle et mobilier | [Mesures de Scintyche](docs/mesures/Scintyche/MESURES.md) |
+| AKAME AKAME CHRISTIAN | Visite, son et accompagnement | [Mesures de Christian](docs/mesures/Christian/MESURES.md) |
+
+Codex a préparé ces fiches à partir du code et des contrôles disponibles. Le dossier fourni contient un seul poste de référence. Les essais personnels se rangent sous `docs/mesures/Nom/essais/`, dans le dossier du membre qui les réalise.
 
 [Contrôles locaux du 28 décembre 2026](docs/mesures/controles-vr06.txt)
 
@@ -36,3 +38,19 @@ Cette série ne montre aucun gain pour le cache. Répéter les quatre conditions
 ## S6. Paquet final
 
 Le 28/12/2026, le contrôle DirectX 11 de la version Windows a validé les clics du panneau, le redimensionnement, le chargement des sept WAV et le cycle de sauvegarde. Les relevés joints décrivent les binaires utilisés. Les trois modules sont analysés dans les fiches en haut de page.
+
+## Contrôles de la compilation R3D 1.1.0
+
+Codex, le 28/12/2026 sur Strix GL504GM, Core i7-8750H, Windows x64. Le journal OpenGL identifie la GTX 1060. Les bancs utilisent DirectX 11 en sélection automatique, Debug, 1 120 × 680, pose fixe, 24 images de chauffe et 60 chronométrées par série. [Protocoles, heures et identifiants des binaires](docs/mesures/R3D.md).
+
+| Configuration | Moyenne en ms | Min en ms | Max en ms |
+| --- | ---: | ---: | ---: |
+| S1 stéréo, pièce vide | 9,2301 | 4,7896 | 51,9787 |
+| S4 mono, sans cache | 6,9910 | 4,6166 | 22,4304 |
+| S4 mono, cache actif | 6,6206 | 4,0008 | 30,0269 |
+| S4 stéréo, cache et prédiction actifs | 8,0981 | 4,1965 | 32,1850 |
+| S4 stéréo, cache actif sans prédiction | 6,4381 | 3,3495 | 27,9811 |
+
+Le cache en mono réduit la moyenne de 0,3704 ms sur cette passe. La stéréo avec prédiction ajoute 1,4775 ms par rapport au mono avec cache. La prédiction active en stéréo ajoute 1,6600 ms. Une seule série reste insuffisante pour conclure à un gain durable. Les deux contrôles S6, DirectX 11 et OpenGL, ont renvoyé le code 0, avec 244 appels de rendu en mono et 335 en stéréo.
+
+[Données S1](docs/mesures/R3D-S1.csv) · [Données S4](docs/mesures/R3D-S4.csv)
