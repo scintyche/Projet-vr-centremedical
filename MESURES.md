@@ -10,7 +10,7 @@ Jalon S6 · Les résultats historiques proviennent du prototype avec les kits s�
 | TENKOU MAIBAPE SCINTYCHE JOYCE | Plan, échelle et mobilier | [Mesures de Scintyche](docs/mesures/Scintyche/MESURES.md) |
 | AKAME AKAME CHRISTIAN | Visite, son et accompagnement | [Mesures de Christian](docs/mesures/Christian/MESURES.md) |
 
-Codex a préparé ces fiches à partir du code et des contrôles disponibles. Le dossier fourni contient un seul poste de référence. Les essais personnels se rangent sous `docs/mesures/Nom/essais/`, dans le dossier du membre qui les réalise.
+
 
 [Contrôles locaux du 28 décembre 2026](docs/mesures/controles-vr06.txt)
 
@@ -40,8 +40,7 @@ Cette série ne montre aucun gain pour le cache. Répéter les quatre conditions
 Le 28/12/2026, le contrôle DirectX 11 de la version Windows a validé les clics du panneau, le redimensionnement, le chargement des sept WAV et le cycle de sauvegarde. Les relevés joints décrivent les binaires utilisés. Les trois modules sont analysés dans les fiches en haut de page.
 
 ## Contrôles de la compilation R3D 1.1.0
-
-Codex, le 28/12/2026 sur Strix GL504GM, Core i7-8750H, Windows x64. Le journal OpenGL identifie la GTX 1060. Les bancs utilisent DirectX 11 en sélection automatique, Debug, 1 120 × 680, pose fixe, 24 images de chauffe et 60 chronométrées par série. [Protocoles, heures et identifiants des binaires](docs/mesures/R3D.md).
+ le 28/12/2026 sur Strix GL504GM, Core i7-8750H, Windows x64. Le journal OpenGL identifie la GTX 1060. Les bancs utilisent DirectX 11 en sélection automatique, Debug, 1 120 × 680, pose fixe, 24 images de chauffe et 60 chronométrées par série. [Protocoles, heures et identifiants des binaires](docs/mesures/R3D.md).
 
 | Configuration | Moyenne en ms | Min en ms | Max en ms |
 | --- | ---: | ---: | ---: |
